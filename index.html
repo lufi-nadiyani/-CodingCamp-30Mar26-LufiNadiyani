@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Expense & Budget Visualizer</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div class="app-container">
+
+    <!-- Header / Balance -->
+    <header class="header">
+      <div class="header-top">
+        <h1 class="app-title">Expense & Budget Visualizer</h1>
+        <button id="theme-toggle" class="btn-theme" aria-label="Toggle dark mode" title="Toggle dark/light mode">
+          <span class="theme-icon">🌙</span>
+        </button>
+      </div>
+      <div class="balance-card">
+        <span class="balance-label">TOTAL BALANCE</span>
+        <span id="balance" class="balance-amount">$0.00</span>
+      </div>
+    </header>
+
+    <main class="main-content">
+
+      <!-- Input Form -->
+      <section class="card form-section">
+        <h2 class="section-title">Add Transaction</h2>
+        <form id="transaction-form" novalidate>
+          <div class="form-group">
+            <label for="item-name">Item Name</label>
+            <input type="text" id="item-name" placeholder="e.g. Coffee" autocomplete="off" />
+            <span class="error-msg" id="name-error"></span>
+          </div>
+          <div class="form-group">
+            <label for="amount">Amount ($)</label>
+            <input type="number" id="amount" placeholder="0.00" min="0.01" step="0.01" />
+            <span class="error-msg" id="amount-error"></span>
+          </div>
+          <div class="form-group">
+            <label for="category">Category</label>
+            <select id="category">
+              <option value="Food">Food</option>
+              <option value="Transport">Transport</option>
+              <option value="Fun">Fun</option>
+            </select>
+          </div>
+
+          <!-- Custom category input (hidden by default) -->
+          <div class="form-group" id="custom-category-group" style="display:none;">
+            <label for="custom-category">New Category Name</label>
+            <input type="text" id="custom-category" placeholder="e.g. Health" autocomplete="off" />
+            <span class="error-msg" id="custom-category-error"></span>
+          </div>
+
+          <button type="submit" class="btn-add">Add Transaction</button>
+        </form>
+
+        <!-- Manage custom categories -->
+        <div class="custom-categories-section">
+          <button id="toggle-add-category" class="btn-secondary">+ Add Custom Category</button>
+          <div id="custom-category-manager" style="display:none;">
+            <div class="inline-add-category">
+              <input type="text" id="new-category-input" placeholder="Category name" />
+              <button id="save-category-btn" class="btn-add-small">Add</button>
+            </div>
+            <span class="error-msg" id="new-category-error"></span>
+            <div id="custom-category-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Chart -->
+      <section class="card chart-section">
+        <h2 class="section-title">Spending by Category</h2>
+        <div class="chart-wrapper">
+          <canvas id="spending-chart"></canvas>
+          <p id="chart-placeholder" class="chart-placeholder">No transactions yet.</p>
+        </div>
+      </section>
+
+      <!-- Transaction List -->
+      <section class="card list-section">
+        <div class="list-header">
+          <h2 class="section-title" style="margin-bottom:0;">Transactions</h2>
+          <div class="sort-controls">
+            <label for="sort-select">Sort by</label>
+            <select id="sort-select">
+              <option value="amount-asc">Amount ↓↑</option>
+              <option value="amount-desc">Amount ↑↓</option> 
+            </select>
+          </div>
+        </div>
+        <ul id="transaction-list" class="transaction-list">
+          <li id="list-placeholder" class="list-placeholder">No transactions yet.</li>
+        </ul>
+      </section>
+
+    </main>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <script src="js/app.js"></script>
+  
+  <!-- Script to sort category options alphabetically -->
+  <script>
+    (function() {
+      // Function to sort select options alphabetically by text
+      function sortCategoryOptions() {
+        const select = document.getElementById('category');
+        if (!select) return;
+        
+        // Get all options
+        const options = Array.from(select.options);
+        
+        // Sort options alphabetically by text
+        options.sort((a, b) => a.text.localeCompare(b.text));
+        
+        // Clear existing options
+        select.innerHTML = '';
+        
+        // Append sorted options back
+        options.forEach(option => {
+          select.appendChild(option);
+        });
+      }
+      
+      // Run sorting when DOM is ready
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', sortCategoryOptions);
+      } else {
+        sortCategoryOptions();
+      }
+      
+      // Also observe for dynamically added custom categories
+      // This will handle when custom categories are added via the app.js
+      const observer = new MutationObserver(function(mutations) {
+        mutations.forEach(function(mutation) {
+          if (mutation.type === 'childList') {
+            const select = document.getElementById('category');
+            if (select && select.options.length > 0) {
+              // Check if options are already sorted by comparing first two
+              const options = Array.from(select.options);
+              let isSorted = true;
+              for (let i = 0; i < options.length - 1; i++) {
+                if (options[i].text.localeCompare(options[i + 1].text) > 0) {
+                  isSorted = false;
+                  break;
+                }
+              }
+              if (!isSorted) {
+                sortCategoryOptions();
+              }
+            }
+          }
+        });
+      });
+      
+      // Start observing once DOM is ready
+      document.addEventListener('DOMContentLoaded', function() {
+        const select = document.getElementById('category');
+        if (select) {
+          observer.observe(select, { childList: true, subtree: false });
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,695 @@
+*::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+/* ===== Theme Variables ===== */
+:root {
+  --color-bg: #c04576;
+  --color-card: #ffffff;
+  --color-primary: #6a2938;
+  --color-primary-hover: #d81161;
+  --color-danger: #ef4444;
+  --color-text: #1f2937;
+  --color-muted: #6b7280;
+  --color-border: #e5e7eb;
+  --color-food: #f59e0b;
+  --color-transport: #0bb4afd4;
+  --color-fun: #0fb57e;
+  --radius: 12px;
+  --shadow: 0 1px 4px rgba(0,0,0,0.08);
+}
+
+[data-theme="dark"] {
+  --color-bg: #373756;
+  --color-card: #1d1246;
+  --color-primary: #5378c3;
+  --color-primary-hover: rgb(58, 58, 135);
+  --color-danger: #f87171;
+  --color-text: #f9fafb;
+  --color-muted: #9ca3af;
+  --color-border: #374151;
+  --shadow: 0 1px 4px rgba(0,0,0,0.4);
+}
+
+body {
+  font-family: "Inter", sans-serif;
+  font-size: 16px;
+  background: var(--color-bg);
+  color: var(--color-text);
+  min-height: 100vh;
+  transition: background 0.2s, color 0.2s;
+}
+
+/* ===== Layout ===== */
+.app-container {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 0 16px 40px;
+  position: relative;
+}
+
+.main-content {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: 1fr;
+}
+
+@media (min-width: 640px) {
+  .main-content {
+    grid-template-columns: 1fr 1fr;
+  }
+  .list-section {
+    grid-column: 1 / -1;
+  }
+}
+
+/* ===== Header ===== */
+.header {
+  padding: 24px 0 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  text-align: center;
+  position: relative;
+}
+
+.header-top {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  width: 100%;
+  position: relative;
+}
+
+.app-title {
+  font-size: clamp(1.2rem, 5vw, 1.5rem);
+  font-weight: 700;
+  color: var(--color-primary);
+  text-align: center;
+}
+
+/* ===== Theme Toggle ===== */
+.btn-theme {
+  background: var(--color-card);
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  padding: 6px 10px;
+  cursor: pointer;
+  font-size: 1.1rem;
+  line-height: 1;
+  box-shadow: var(--shadow);
+  transition: background 0.15s, border-color 0.15s;
+  position: absolute;
+  right: 0;
+  top: -8px;
+}
+
+.btn-theme:hover {
+  border-color: var(--color-primary);
+}
+
+/* ===== Balance Card ===== */
+.balance-card {
+  background: var(--color-primary);
+  color: #fff;
+  border-radius: var(--radius);
+  padding: 16px 32px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  width: 100%;
+  max-width: 320px;
+  box-shadow: var(--shadow);
+}
+
+.balance-label {
+  font-size: clamp(0.75rem, 3vw, 0.85rem);
+  opacity: 0.85;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.balance-amount {
+  font-size: clamp(1.5rem, 6vw, 2rem);
+  font-weight: 700;
+}
+
+/* ===== Cards ===== */
+.card {
+  background: var(--color-card);
+  border-radius: var(--radius);
+  padding: clamp(12px, 4vw, 20px);
+  box-shadow: var(--shadow);
+  transition: background 0.2s;
+}
+
+.section-title {
+  font-size: clamp(0.9rem, 4vw, 1rem);
+  font-weight: 600;
+  margin-bottom: 16px;
+  color: var(--color-text);
+}
+
+/* ===== Form ===== */
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 14px;
+}
+
+.form-group label {
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--color-muted);
+}
+
+.form-group input,
+.form-group select {
+  padding: 10px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  font-size: 16px;
+  color: var(--color-text);
+  background: var(--color-card);
+  transition: border-color 0.15s, background 0.2s, color 0.2s;
+  min-height: 44px;
+}
+
+.form-group input:focus,
+.form-group select:focus {
+  outline: none;
+  border-color: var(--color-primary);
+}
+
+.error-msg {
+  font-size: 0.8rem;
+  color: var(--color-danger);
+  min-height: 1em;
+}
+
+.btn-add {
+  width: 100%;
+  padding: 12px;
+  background: var(--color-primary);
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  min-height: 44px;
+  transition: background 0.15s;
+}
+
+.btn-add:hover {
+  background: var(--color-primary-hover);
+}
+
+/* ===== Category Picker ===== */
+.category-picker {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.category-btn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 10px 14px;
+  border: 2px solid var(--color-border);
+  border-radius: 8px;
+  background: var(--color-card);
+  color: var(--color-text);
+  font-size: 0.95rem;
+  font-weight: 500;
+  cursor: pointer;
+  text-align: left;
+  transition: border-color 0.15s, background 0.15s;
+  min-height: 44px;
+}
+
+.category-btn:hover {
+  border-color: var(--color-primary);
+  background: var(--color-bg);
+}
+
+.category-btn.selected {
+  border-color: var(--color-primary);
+  background: var(--color-bg);
+  font-weight: 700;
+}
+
+.category-btn .cat-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+/* ===== Custom Categories Section ===== */
+.custom-categories-section {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--color-border);
+}
+
+.btn-secondary {
+  background: none;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  padding: 8px 14px;
+  font-size: 0.875rem;
+  color: var(--color-primary);
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+  width: 100%;
+}
+
+.btn-secondary:hover {
+  background: var(--color-border);
+}
+
+.inline-add-category {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.inline-add-category input {
+  flex: 1;
+  padding: 8px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  font-size: 16px;
+  color: var(--color-text);
+  background: var(--color-card);
+  min-height: 40px;
+}
+
+.inline-add-category input:focus {
+  outline: none;
+  border-color: var(--color-primary);
+}
+
+.btn-add-small {
+  padding: 8px 16px;
+  background: var(--color-primary);
+  color: #ffffff;
+  border: none;
+  border-radius: 8px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.15s;
+}
+
+.btn-add-small:hover {
+  background: var(--color-primary-hover);
+}
+
+#custom-category-list {
+  margin-top: 10px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.custom-category-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #ffffff;
+  background: #5e60cd;
+}
+
+.custom-category-tag button {
+  background: none;
+  border: none;
+  color: rgba(255,255,255,0.8);
+  cursor: pointer;
+  font-size: 0.85rem;
+  padding: 0 2px;
+  line-height: 1;
+}
+
+.custom-category-tag button:hover {
+  color: #c08e8e;
+}
+
+/* ===== Chart ===== */
+.chart-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 220px;
+}
+
+#spending-chart {
+  max-width: 100%;
+  max-height: 260px;
+}
+
+.chart-placeholder {
+  position: absolute;
+  font-size: 0.9rem;
+  color: var(--color-muted);
+  pointer-events: none;
+}
+
+/* ===== Transaction List Header ===== */
+.list-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.sort-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.sort-controls label {
+  font-size: 0.8rem;
+  color: var(--color-muted);
+  white-space: nowrap;
+}
+
+.sort-controls select {
+  padding: 6px 10px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  font-size: 0.85rem;
+  color: var(--color-text);
+  background: var(--color-card);
+  cursor: pointer;
+  min-height: 36px;
+}
+
+.sort-controls select:focus {
+  outline: none;
+  border-color: var(--color-primary);
+}
+
+/* ===== Transaction List ===== */
+.transaction-list {
+  list-style: none;
+  max-height: 320px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.list-placeholder {
+  font-size: 0.9rem;
+  color: var(--color-muted);
+  text-align: center;
+  padding: 16px 0;
+}
+
+.transaction-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  gap: 8px;
+  transition: border-color 0.15s;
+}
+
+.transaction-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+  min-width: 0;
+}
+
+.transaction-name {
+  font-size: 0.95rem;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.transaction-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.transaction-amount {
+  font-size: 0.875rem;
+  color: var(--color-muted);
+}
+
+.category-badge {
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 999px;
+  color: #eed4d4;
+}
+
+/* Built-in category colors */
+.category-badge.Food      { background: var(--color-food); }
+.category-badge.Transport { background: var(--color-transport); }
+.category-badge.Fun       { background: var(--color-fun); }
+
+.btn-delete {
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: var(--color-muted);
+  font-size: 1.1rem;
+  padding: 4px 6px;
+  border-radius: 6px;
+  min-height: 36px;
+  min-width: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: color 0.15s, background 0.15s;
+  flex-shrink: 0;
+}
+
+.btn-delete:hover {
+  color: var(--color-danger);
+  background: rgba(239,68,68,0.1);
+}
+
+/* ===== RESPONSIVE ADDITIONS (Mobile & Tablet) ===== */
+
+/* Tablet (max-width: 768px) */
+@media (max-width: 768px) {
+  .app-container {
+    padding: 0 12px 30px;
+  }
+  
+  .balance-card {
+    max-width: 280px;
+    padding: 12px 24px;
+  }
+  
+  .card {
+    padding: 16px;
+  }
+  
+  .transaction-item {
+    flex-wrap: wrap;
+  }
+  
+  .btn-delete {
+    align-self: flex-end;
+  }
+  
+  .btn-theme {
+    top: -4px;
+    right: 4px;
+  }
+}
+
+/* Mobile Landscape (max-width: 640px) */
+@media (max-width: 640px) {
+  .header {
+    padding: 16px 0 12px;
+  }
+  
+  .app-title {
+    font-size: 1.2rem;
+  }
+  
+  .balance-card {
+    max-width: 100%;
+  }
+  
+  .inline-add-category {
+    flex-direction: column;
+  }
+  
+  .btn-add-small {
+    width: 100%;
+    white-space: normal;
+  }
+  
+  .list-header {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  
+  .sort-controls {
+    justify-content: flex-end;
+  }
+  
+  .transaction-meta {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+  }
+  
+  .btn-theme {
+    top: -2px;
+    right: 2px;
+    padding: 4px 8px;
+    font-size: 1rem;
+  }
+}
+
+/* Mobile Small (max-width: 480px) */
+@media (max-width: 480px) {
+  body {
+    font-size: 14px;
+  }
+  
+  .app-container {
+    padding: 0 10px 20px;
+  }
+  
+  .card {
+    padding: 12px;
+    border-radius: 10px;
+  }
+  
+  .section-title {
+    margin-bottom: 12px;
+  }
+  
+  .form-group input,
+  .form-group select,
+  .btn-add {
+    font-size: 14px;
+    padding: 8px 10px;
+    min-height: 40px;
+  }
+  
+  .transaction-item {
+    padding: 8px 10px;
+  }
+  
+  .transaction-name {
+    font-size: 0.85rem;
+  }
+  
+  .transaction-amount {
+    font-size: 0.8rem;
+  }
+  
+  .category-badge {
+    font-size: 0.7rem;
+    padding: 2px 6px;
+  }
+  
+  .btn-delete {
+    min-height: 32px;
+    min-width: 32px;
+    font-size: 1rem;
+  }
+  
+  .custom-category-tag {
+    font-size: 0.7rem;
+    padding: 2px 8px;
+  }
+  
+  .chart-wrapper {
+    min-height: 180px;
+  }
+  
+  #spending-chart {
+    max-height: 200px;
+  }
+  
+  .btn-theme {
+    top: 0px;
+    right: 0px;
+    padding: 4px 6px;
+    font-size: 0.9rem;
+  }
+}
+
+/* Extra Small (max-width: 360px) */
+@media (max-width: 360px) {
+  .balance-amount {
+    font-size: 1.3rem;
+  }
+  
+  .balance-label {
+    font-size: 0.7rem;
+  }
+  
+  .btn-secondary {
+    font-size: 0.75rem;
+    padding: 6px 10px;
+  }
+  
+  .sort-controls select {
+    font-size: 0.75rem;
+    padding: 4px 8px;
+  }
+  
+  .btn-theme {
+    top: -2px;
+    right: -2px;
+  }
+}
+
+/* Touch-friendly improvements for mobile */
+@media (hover: none) and (pointer: coarse) {
+  .btn-add,
+  .btn-secondary,
+  .btn-add-small,
+  .category-btn,
+  .btn-delete,
+  .btn-theme {
+    cursor: default;
+  }
+  
+  button {
+    -webkit-tap-highlight-color: transparent;
+  }
+  
+  button:active {
+    opacity: 0.7;
+    transform: scale(0.98);
+  }
+}
